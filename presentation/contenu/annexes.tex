@@ -1,0 +1,93 @@
+\begin{frame}{Annexe : dérivation du gradient (Meuleau \& Dorigo, 2002)}
+  \small
+  Avec $\tau_{ij}^{\alpha} = e^{\theta_{ij}}$, le choix est un \alert{softmax} :
+  $p_{ij} = \dfrac{e^{\theta_{ij}}\,\eta_{ij}^{\beta}}{\sum_{l \in \mathcal{N}} e^{\theta_{il}}\,\eta_{il}^{\beta}}$,
+  et $P_\theta(s) = \prod_{\text{étapes}} p(\text{ville suivante} \mid \text{ville actuelle})$.
+
+  \medskip
+  \textbf{Astuce de la dérivée du logarithme} ($\nabla P = P\,\nabla \log P$) :
+  \[ \nabla_\theta J = \sum_s Q(s)\,\nabla_\theta P_\theta(s)
+     = \mathbb{E}_{s \sim P_\theta}\big[\,Q(s)\,\nabla_\theta \log P_\theta(s)\,\big] \]
+  \textbf{Gradient du softmax :}
+  $\dfrac{\partial \log p_{ij}}{\partial \theta_{il}} = \ind[l = j] - p_{il}$, donc
+  $\dfrac{\partial \log P_\theta(s)}{\partial \theta_{ij}} = \ind[(i,j) \in s] - p_{ij}$.
+
+  \medskip
+  \textbf{Convergence :} avec des pas $a_t$ tels que $\sum a_t = \infty$ et $\sum a_t^2 < \infty$
+  (Robbins--Monro), on converge vers un \alert{optimum local} de $J$. Une distribution figée
+  ($p \approx 0$ ou $1$) annule le gradient : c'est la convergence prématurée.
+\end{frame}
+
+\begin{frame}{Annexe : le témoin sur toutes les instances}
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrrr}
+    \toprule
+    écart (\%) & \multicolumn{2}{c}{à 10 s} & \multicolumn{2}{c}{à 60 s} \\
+    & 2-opt m.-d. & MMAS + 2-opt & 2-opt m.-d. & MMAS + 2-opt \\
+    \midrule
+    eil51 (51 villes)    & \bon{0}    & 0,08       & 0          & 0 \\
+    kroA100 (100 villes) & 0          & 0          & 0          & 0 \\
+    ch150 (150 villes)   & 0,45       & \bon{0,02} & 0,27       & \bon{0} \\
+    pcb442 (442 villes)  & \bon{2,88} & 4,25       & \bon{2,66} & 3,24 \\
+    rat783 (783 villes)  & \bon{4,99} & 6,34       & \bon{4,66} & 5,25 \\
+    \bottomrule
+  \end{tabular}
+  \par\medskip\raggedright\small
+  Moyenne de 3 exécutions. Même 2-opt, même temps : seuls les points de départ diffèrent.
+  Itérations d'ACO en 60 s : 730 sur ch150, 123 sur pcb442, 45 sur rat783.
+\end{frame}
+
+\begin{frame}{Annexe : toutes les méthodes sur ch150}
+  \centering
+  \includegraphics[height=0.86\textheight]{anytime_ch150.png}
+\end{frame}
+
+\begin{frame}{Annexe : rat783 (783 villes)}
+  \centering
+  \includegraphics[height=0.86\textheight]{anytime_rat783.png}
+\end{frame}
+
+\begin{frame}{Annexe : convergence prématurée ($\alpha = 3$)}
+  \centering
+  \includegraphics[width=\textwidth]{premature.png}
+  \raggedright\small
+  $\alpha = 3$ converge en $\approx 10$ itérations mais s'arrête à $494$ ;
+  $\alpha = 1$ met $\approx 40$ itérations et atteint $457$. Le facteur de branchement (nombre
+  moyen d'arêtes encore attractives par ville) tombe vers 2 : une seule tournée reste possible.
+\end{frame}
+
+\begin{frame}{Annexe : temps de calcul en fonction de $n$}
+  \centering
+  \includegraphics[width=0.85\textwidth]{complexity_all.png}
+\end{frame}
+
+\begin{frame}{Annexe : TSP dynamique}
+  \centering
+  \includegraphics[width=0.85\textwidth]{dynamic.png}
+  \raggedright\footnotesize
+  Après 20 s, 20 \% des routes sont ralenties ($\times 1$ à $\times 3$). Garder ses phéromones aide
+  un peu (rat783 : 1,84 \% contre 2,34 \% en repartant de zéro), mais un 2-opt multi-départs
+  relancé fait mieux (\bon{1,17 \%}).
+\end{frame}
+
+\begin{frame}{Références}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \item M. Dorigo, V. Maniezzo, A. Colorni. \emph{Ant System: optimization by a colony of
+          cooperating agents}. IEEE Trans. SMC-B, 26(1), 1996.
+    \item T. Stützle, H. Hoos. \emph{MAX-MIN Ant System}. Future Gen. Comp. Systems, 16(8), 2000.
+    \item W. J. Gutjahr. \emph{A graph-based Ant System and its convergence}.
+          Future Gen. Comp. Systems, 16(8), 2000.
+    \item T. Stützle, M. Dorigo. \emph{A short convergence proof for a class of ACO algorithms}.
+          IEEE Trans. Evol. Comp., 6(4), 2002.
+    \item N. Meuleau, M. Dorigo. \emph{Ant Colony Optimization and Stochastic Gradient Descent}.
+          Artificial Life, 8(2), 2002.
+    \item M. Zlochin, M. Birattari, N. Meuleau, M. Dorigo. \emph{Model-based search for
+          combinatorial optimization: a critical survey}. Annals of OR, 131, 2004.
+    \item J.-L. Deneubourg, S. Aron, S. Goss, J. M. Pasteels. \emph{The self-organizing
+          exploratory pattern of the Argentine ant}. J. Insect Behavior, 3, 1990.
+    \item M. Dorigo, T. Stützle. \emph{Ant Colony Optimization}. MIT Press, 2004.
+    \item G. Reinelt. \emph{TSPLIB}. ORSA J. Computing, 3(4), 1991.
+  \end{itemize}
+\end{frame}

@@ -1,0 +1,139 @@
+% ============================================================
+\section{Convergence garantie\,\dots\ mais en combien de temps ?}
+% ============================================================
+
+% ---- ≈ 1 min 15
+\begin{frame}{La garantie ne dit rien de la vitesse}
+  \begin{block}{Proposition : Valeur de $\epsilon$}
+    À chaque pas, la fourmi fait le bon choix avec une probabilité au moins $p_{\min}$ ; une tournée
+    demande $n-1$ choix :
+    \[
+      p_{\min} = \frac{\tau_{\min}^{\alpha}\,\eta_{\min}^{\beta}}{(n-1)\,\tau_{\max}^{\alpha}\,\eta_{\max}^{\beta}}
+      \;\le\; \frac{1}{n-1},
+      \qquad \epsilon = p_{\min}^{\,n-1}
+    \]
+  \end{block}
+  \textbf{Pour $n = 30$ :}
+  \begin{itemize}
+    \item ACO : $\epsilon \le (1/29)^{29} \approx 10^{-42}$, soit $\sim 10^{42}$ itérations
+    \item Tournée tirée \alert{au hasard} : $p = \frac{2}{(n-1)!} \approx 10^{-31}$ : même
+          garantie, meilleure borne
+  \end{itemize}
+
+  \begin{retenir}
+    La preuve montre que l'ACO \emph{finit} par trouver l'optimum, pas qu'il est \emph{rapide}.
+  \end{retenir}
+\end{frame}
+
+% ---- ≈ 1 min 15
+\begin{frame}{Pourquoi ça va vite en pratique : une montée de gradient}
+  \begin{block}{Proposition (Meuleau \& Dorigo, 2002)}
+    Une tournée ne se dérive pas, mais les \textbf{probabilités} des arêtes, si : une variante de
+    l'ACO est une \textbf{montée de gradient stochastique} (SGD) sur ces probabilités.
+  \end{block}
+  $\theta$ : les phéromones, en logarithme. On maximise la qualité moyenne
+  \[ J(\theta) = \sum_{s} P_\theta(s)\, Q(s), \qquad Q(s) = 1/L(s) \]
+  Pas de gradient, estimé avec les $m$ fourmis :
+  \[ \theta_{ij} \leftarrow \theta_{ij} + a \cdot \frac{1}{m}\sum_k Q(s_k)\,
+     \big(\underbrace{x_{ij}^{(k)}}_{\text{dépôt}} - \underbrace{p_{ij}}_{\text{évaporation}}\big) \]
+  \small $x_{ij}^{(k)} = 1$ si la fourmi $k$ a pris l'arête $(i,j)$, 0 sinon ; $a$ : le pas.
+\end{frame}
+
+% ---- ≈ 45 s
+\begin{frame}{L'ACO apprend comme une descente de gradient}
+  \centering
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Descente de gradient & ACO \\
+    \midrule
+    paramètres           & phéromones \\
+    mini-lot (SGD)       & les $m$ fourmis \\
+    pas de gradient      & dépôt \\
+    taux d'apprentissage & $\rho$ \\
+    optimum local        & \alert{convergence prématurée} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1em}
+  \raggedright
+  \begin{retenir}
+    Comme une SGD, l'ACO peut se bloquer dans un optimum local. Ça marche sur le TSP car les
+    bonnes tournées \alert{partagent la plupart de leurs arêtes}.
+  \end{retenir}
+\end{frame}
+
+% ---- ≈ 1 min 30
+\begin{frame}{Le voir : les pistes de phéromone au fil des itérations}
+  \centering
+  \includegraphics[height=0.52\textheight]{pheromones.png}\par
+  \raggedright\small
+  Épaisseur d'une arête $=$ sa phéromone, 20 villes.
+  \begin{itemize}
+    \item $\alpha = 1$ : plusieurs pistes coexistent (\alert{exploration})
+    \item $\alpha = 3$ : une piste s'impose dès l'itération 10 et se fige sur une tournée qui se
+          croise : un \alert{optimum local}
+  \end{itemize}
+\end{frame}
+
+% ---- ≈ 45 s
+\begin{frame}{Le mesurer : l'ACO apprend}
+  \begin{columns}[c]
+    \column{0.62\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{aco_vs_random.png}
+    \column{0.36\textwidth}
+    30 villes, même budget de tournées.
+
+    \medskip
+    Meilleure tournée trouvée :
+    \begin{itemize}
+      \item ACO : \bon{457}
+      \item hasard : 1218
+    \end{itemize}
+    \medskip
+    Les fourmis \alert{apprennent} de leurs tournées ; le hasard, non.
+  \end{columns}
+\end{frame}
+
+% ---- ≈ 45 s
+\begin{frame}{Le mesurer : ce que coûte une itération}
+  \begin{itemize}
+    \item $m$ fourmis $\times$ $n$ pas $\times$ $n$ candidats $\Rightarrow$ $O(m\,n^2)$ par itération
+    \item $T$ itérations : $\boxed{O(T\,m\,n^2)}$
+  \end{itemize}
+  On mesure le temps pour plusieurs $n$ : une \alert{pente $k$} en échelle log-log
+  signifie temps $\propto n^k$.
+
+  \bigskip
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Pente & Théorie & Mesure \\
+    \midrule
+    ACO ($m$, $T$ fixés) & 2 & \bon{1,9} \\
+    Christofides & 3 & \bon{2,8} \\
+    Held-Karp (exact) & $\times 2{,}3$/ville & \bon{$\times 2{,}1$}/ville \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ---- ≈ 2 min
+\begin{frame}{Comparaison : précision en fonction du temps (150 villes)}
+  \begin{columns}[c]
+    \column{0.64\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{ch150_simple.png}
+    \column{0.34\textwidth}
+    \small
+    Plus bas $=$ plus proche de l'optimum prouvé (TSPLIB ch150).
+
+    \medskip
+    \textbf{Témoin} (bleu) : le même 2-opt depuis des tournées \emph{aléatoires}. Seule
+    différence : les fourmis.
+    \begin{itemize}
+      \item Avant 2 s : le témoin gagne
+      \item Vers 3 s : ACO + 2-opt à l'optimum (\bon{0,02 \%} contre 0,45 \%)
+      \item ACO seul : loin
+    \end{itemize}
+  \end{columns}
+\end{frame}

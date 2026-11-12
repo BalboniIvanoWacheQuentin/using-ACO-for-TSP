@@ -1,0 +1,17 @@
+# LaTeX
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+presentation/*.pdf
+
+# Sorties de algorithms.py et du demonstrateur
+*.svg
+
+__pycache__/

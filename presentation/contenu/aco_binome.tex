@@ -1,0 +1,172 @@
+% ============================================================
+\section{Le modèle ACO}
+% ============================================================
+
+% ---- ≈ 45 s
+\begin{frame}{Le voyageur de commerce (TSP)}
+  \begin{definition}[Problème du voyageur de commerce]
+    Soient $n$ villes et des distances $d_{ij}$. Trouver le \textbf{cycle le plus court} qui passe
+    exactement une fois par chaque ville.
+  \end{definition}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \begin{itemize}
+      \item Problème \alert{NP-difficile} : aucun algorithme rapide connu qui garantisse l'optimum
+      \item Nombre de tournées distinctes : $\dfrac{(n-1)!}{2}$
+    \end{itemize}
+    \column{0.42\textwidth}
+    \centering
+    \begin{tabular}{rr}
+      \toprule
+      $n$ & tournées possibles \\
+      \midrule
+      10  & $1{,}8 \times 10^{5}$ \\
+      20  & $6{,}1 \times 10^{16}$ \\
+      30  & $4{,}4 \times 10^{30}$ \\
+      100 & $4{,}7 \times 10^{155}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{columns}
+  \vspace{0.8em}
+  \small À un milliard de tournées par seconde, $n = 20$ prend déjà \alert{2 ans}.
+\end{frame}
+
+% ---- ≈ 45 s
+\begin{frame}{Inspiration : l'expérience du double pont}
+  \begin{columns}[c]
+    \column{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}[every node/.style={font=\small}]
+      \node[circle, fill=acoblue!20, draw=acoblue, minimum size=1.1cm] (nid) at (0,0) {Nid};
+      \node[circle, fill=acoorange!20, draw=acoorange, minimum size=1.1cm] (food) at (5,0) {Nourriture};
+      \draw[line width=4pt, acoblue] (nid) to[out=40, in=140] node[above] {court} (food);
+      \draw[line width=1pt, gray] (nid) to[out=-70, in=-110] node[below] {long} (food);
+    \end{tikzpicture}
+    \column{0.5\textwidth}
+    \begin{itemize}
+      \item Les fourmis déposent une \alert{phéromone} sur leur chemin
+      \item Chemin court : allers-retours plus rapides $\Rightarrow$ plus de dépôt
+      \item Plus de phéromone $\Rightarrow$ plus de fourmis : \alert{rétroaction positive}
+      \item L'évaporation efface les mauvais chemins
+    \end{itemize}
+    \small Deneubourg et al. (1990)
+  \end{columns}
+\end{frame}
+
+% ---- ≈ 1 min
+\begin{frame}{Ant System (Dorigo et al., 1996)}
+  À chaque itération, $m$ fourmis construisent chacune une tournée.
+  \begin{definition}[Règle de transition]
+    Une fourmi en $i$ choisit la ville suivante $j$ parmi les villes non visitées $\mathcal{N}$ avec
+    la probabilité
+    \[
+      p_{ij} = \frac{\tau_{ij}^{\,\alpha}\;\eta_{ij}^{\,\beta}}
+                    {\sum_{l \in \mathcal{N}} \tau_{il}^{\,\alpha}\;\eta_{il}^{\,\beta}},
+      \qquad \eta_{ij} = \frac{1}{d_{ij}}
+    \]
+  \end{definition}
+  \begin{definition}[Mise à jour des phéromones]
+    Après toutes les fourmis :
+    \(
+      \tau_{ij} \leftarrow \underbrace{(1-\rho)\,\tau_{ij}}_{\text{évaporation}}
+                + \underbrace{\sum_{k \,:\, (i,j) \in T_k} \frac{Q}{L_k}}_{\text{dépôt}}
+    \)
+  \end{definition}
+  \small
+  $\alpha$, $\beta$ : poids de $\tau$ et de $\eta$ ; $\rho$ : oubli ; $L_k$ : longueur de $T_k$.
+\end{frame}
+
+% ---- ≈ 45 s
+\begin{frame}{La recherche locale 2-opt}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.95, every node/.style={font=\small},
+        pt/.style={circle, fill=acoblue, inner sep=2pt}]
+      % tournée qui se croise (nœuds écrits un par un : compatible pdfLaTeX + babel français)
+      \node[pt] (A) at (0,0) {};   \node[above, font=\footnotesize] at (A.north) {A};
+      \node[pt] (B) at (2,0) {};   \node[above, font=\footnotesize] at (B.north) {B};
+      \node[pt] (C) at (2,1.6) {}; \node[above, font=\footnotesize] at (C.north) {C};
+      \node[pt] (D) at (0,1.6) {}; \node[above, font=\footnotesize] at (D.north) {D};
+      \draw[thick] (A) -- (B); \draw[thick] (D) -- (C);
+      \draw[thick, acoorange] (B) -- (D); \draw[thick, acoorange] (C) -- (A);
+      \node at (1,-0.5) {croisement};
+      \draw[->, thick] (2.4,0.8) -- (3.0,0.8);
+      % tournée décroisée
+      \begin{scope}[xshift=3.4cm]
+        \node[pt] (A2) at (0,0) {};   \node[above, font=\footnotesize] at (A2.north) {A};
+        \node[pt] (B2) at (2,0) {};   \node[above, font=\footnotesize] at (B2.north) {B};
+        \node[pt] (C2) at (2,1.6) {}; \node[above, font=\footnotesize] at (C2.north) {C};
+        \node[pt] (D2) at (0,1.6) {}; \node[above, font=\footnotesize] at (D2.north) {D};
+        \draw[thick] (A2) -- (B2); \draw[thick] (D2) -- (C2);
+        \draw[thick, acogreen] (B2) -- (C2); \draw[thick, acogreen] (D2) -- (A2);
+        \node at (1,-0.5) {plus court};
+      \end{scope}
+    \end{tikzpicture}
+    \column{0.52\textwidth}
+    \begin{definition}[Recherche locale 2-opt]
+      Retirer \textbf{2 arêtes}, reconnecter autrement si c'est plus court ; répéter jusqu'à un
+      \textbf{optimum local}.
+    \end{definition}
+    \begin{itemize}
+      \item Rapide : quelques ms pour 150 villes
+      \item Le résultat \alert{dépend du départ}
+      \item \textbf{Multi-départs} : relancer depuis des tournées \emph{aléatoires}, garder la
+            meilleure
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---- ≈ 45 s
+\begin{frame}{La variante utilisée : MAX-MIN Ant System (Stützle \& Hoos, 2000)}
+  \begin{definition}[MAX-MIN Ant System]
+    Seule la \textbf{meilleure fourmi} dépose, et la phéromone est \textbf{bornée} : pour toute
+    arête $(i,j)$, $\tau_{\min} \le \tau_{ij} \le \tau_{\max}$ avec $\tau_{\min} > 0$.
+  \end{definition}
+  \begin{itemize}
+    \item $\tau_{\max}$ : aucune arête n'écrase les autres
+    \item $\tau_{\min} > 0$ : toute arête garde une chance d'être choisie
+    \item \alert{MMAS + 2-opt} : les fourmis proposent des tournées, le 2-opt les améliore
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{block}{Lien avec la suite}
+    $\tau_{\min} > 0$ est exactement l'hypothèse qui rend la preuve de convergence possible.
+  \end{block}
+\end{frame}
+
+% ---- ≈ 1 min 30
+\begin{frame}{Démonstration}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{demo_streamlit.png}
+    \column{0.4\textwidth}
+    \small
+    \begin{block}{Question à la salle}
+      Que va-t-il se passer si on donne \alert{beaucoup plus de poids} à la phéromone
+      ($\alpha = 3$) ?
+    \end{block}
+    \textbf{En direct, 20 villes :}
+    \begin{enumerate}
+      \item Réglages de référence : $\alpha = 1$, $\beta = 2$, $\rho = 0{,}2$
+      \item $\alpha = 3$
+      \item Carte des phéromones : curseur d'itération
+    \end{enumerate}
+    \tiny
+    \href{https://using-aco-for-tsp-faqcu8kd7htkggervtpugk.streamlit.app}{\texttt{using-aco-for-tsp-faqcu8kd7htkggervtpugk}\\\texttt{.streamlit.app}}
+  \end{columns}
+\end{frame}
+
+% ---- ≈ 20 s
+\begin{frame}{Le modèle ACO}
+  \begin{retenir}
+    \begin{itemize}
+      \item Chaque fourmi construit une tournée en tirant les villes au hasard, avec une
+            probabilité proportionnelle à $\tau^{\alpha}\,\eta^{\beta}$ (mémoire $\times$ proximité)
+      \item Les bonnes tournées renforcent leurs arêtes, l'évaporation efface le reste
+      \item $\alpha$ règle le compromis \alert{exploration / exploitation} : trop grand, la colonie
+            se fige sur une mauvaise tournée
+      \item On combine l'ACO avec le \alert{2-opt}, qui améliore localement chaque tournée
+    \end{itemize}
+  \end{retenir}
+\end{frame}

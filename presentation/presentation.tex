@@ -1,0 +1,66 @@
+% ============================================================
+%  Soutenance (20 min) : colonies de fourmis et voyageur de commerce
+%  VERSION « STYLE BINÔME » : préambule et partie Markov repris du main.tex à jour du binôme ;
+%  autres parties réécrites dans le même style (définitions et propositions en blocs,
+%  encadré « À retenir » à la fin de chaque partie).
+%
+%  Compiler depuis presentation/ : les figures viennent de figures/ et de ../results/figures/.
+%  Compilateur : pdfLaTeX (par défaut sur Overleaf) ou XeLaTeX / LuaLaTeX.
+% ============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\uselanguage{French}\languagepath{French}   % titres des blocs en français (« Définition »)
+\deftranslation[to=French]{Definition}{Définition}
+
+\graphicspath{{figures/}{../results/figures/}}
+
+\definecolor{acoblue}{HTML}{2A78D6}
+\definecolor{acoorange}{HTML}{EB6834}
+\definecolor{acogreen}{HTML}{1BAF7A}
+\setbeamercolor{alerted text}{fg=acoorange}
+\newcommand{\bon}[1]{\textcolor{acogreen}{\textbf{#1}}}
+\newcommand{\ind}{\mathbf{1}}   % indicatrice (compatible pdfLaTeX)
+
+% Encadré « À retenir » utilisé à la fin de chaque partie
+\newenvironment{retenir}{\begin{alertblock}{À retenir}}{\end{alertblock}}
+
+\title{Colonies de fourmis et problème du voyageur de commerce}
+\subtitle{Pourquoi l'ACO converge, et à quelle vitesse ?}
+\author{Ivano Balboni \and Quentin Wache}
+\date{Novembre 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Plan}
+  \begin{enumerate}
+    \item Le modèle ACO : comment des fourmis trouvent une bonne tournée
+    \item Preuve de convergence : chaînes de Markov
+    \item Convergence garantie\,\dots\ mais en combien de temps ?
+          \begin{itemize}
+            \item ce que dit la théorie
+            \item ce que montrent les mesures
+          \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+\input{contenu/aco_binome}
+\input{contenu/markov_binome}
+\input{contenu/vitesse_binome}
+\input{contenu/conclusion}
+
+
+\end{document}

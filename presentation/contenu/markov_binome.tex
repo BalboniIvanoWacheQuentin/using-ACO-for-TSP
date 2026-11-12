@@ -1,0 +1,143 @@
+% ============================================================
+%  Preuve de convergence par les chaînes de Markov : version à jour du binôme (main.tex).
+%  Seule adaptation : m fourmis (au lieu de N) et r étapes / itérations (au lieu de n,
+%  réservé au nombre de villes dans le reste de la présentation).
+%  Allégée pour la lisibilité : mêmes énoncés, phrases raccourcies, preuve
+%  d'irréductibilité sur deux diapos.
+% ============================================================
+\section{Preuve de convergence : chaînes de Markov}
+
+\begin{frame}{Qu'est-ce qu'une chaîne de Markov ?}
+\begin{definition}[Chaîne de Markov]
+Soit $\mathcal{X}$ un ensemble fini. Une suite $(X_t)_{t \ge 0}$ à valeurs dans $\mathcal{X}$ est une \textbf{chaîne de Markov} si, pour tout $t$ et tous états $I, J, I_0, \dots, I_{t-1}$ :
+\[ P(X_{t+1} = J \mid X_t = I,\, X_{t-1} = I_{t-1},\, \dots,\, X_0 = I_0) = P(X_{t+1} = J \mid X_t = I) \]
+\end{definition}
+
+\medskip
+\alert{Le futur ne dépend du passé qu'à travers l'état présent.}
+\end{frame}
+
+\begin{frame}{Modélisation des chaînes de Markov}
+\begin{definition}[Espace d'états]
+L'état $X_t$ est la matrice des phéromones $\tau(t) = (\tau_{ij}(t))$. Variante bornée (\emph{Max-Min Ant System}) : pour toute arête $(i,j)$,
+\[ \tau_{ij}(t) \in [\tau_{\min}, \tau_{\max}] \quad \text{avec } \tau_{\min} > 0 \]
+\end{definition}
+\begin{itemize}
+\item Avec une discrétisation, les configurations forment un espace d'états \textbf{fini} $\mathcal{X}$
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Modélisation des chaînes de Markov}
+\begin{block}{Lien entre les chaînes de Markov et l'ACO}
+À l'itération $t$, les fourmis construisent leurs solutions selon des probabilités qui ne dépendent que de $\tau(t)$, puis l'évaporation et le dépôt donnent $\tau(t+1)$.
+\end{block}
+\end{frame}
+
+\begin{frame}{Irréductibilité}
+\begin{definition}[Irréductibilité]
+Tous les états communiquent : pour tout couple $(I, J) \in \mathcal{X}^2$, il existe $r \ge 1$ tel que
+\[ P(X_{t+r} = J \mid X_t = I) > 0 \]
+\end{definition}
+\end{frame}
+
+\begin{frame}{Apériodicité}
+\begin{definition}[Apériodicité]
+Un état $I$ est apériodique si
+\[ \operatorname{PGCD}\{r \ge 1 \mid P(X_{t+r} = I \mid X_t = I) > 0\} = 1 \]
+Une chaîne est apériodique si tous ses états le sont.
+\end{definition}
+\end{frame}
+
+\begin{frame}{Théorème fondamental de convergence}
+\begin{block}{Théorème : Convergence asymptotique}
+Chaîne de Markov \emph{finie}, \textbf{irréductible} et \textbf{apériodique} $\Rightarrow$ unique distribution
+stationnaire $\pi$, avec $\pi_J > 0$ pour tout $J$, et
+\[ \lim_{t \to \infty} P(X_t = J \mid X_0 = I) = \pi_J
+\qquad \forall\, I, J \in \mathcal{X} \]
+\end{block}
+
+\textbf{Cas général :} une seule classe récurrente $\mathcal{R}$, apériodique $\Rightarrow$ même limite, avec $\pi$ portée par $\mathcal{R}$.
+\end{frame}
+
+\begin{frame}{Irréductibilité (1/2) : un état accessible depuis partout}
+\begin{proof}[Preuve de l'irréductibilité]
+\begin{itemize}
+\item Comme $\tau_{ij} \in [\tau_{\min}, \tau_{\max}]$, une fourmi construit une solution donnée $T$ avec une probabilité $\ge \epsilon > 0$, \emph{quel que soit l'état}.
+\item Les $m$ fourmis construisent toutes $T$ pendant $r$ itérations : probabilité $\ge \epsilon^{r m}$.
+\item Dépôts et évaporation amènent alors la chaîne dans un état $\tau^T$, \emph{quel que soit l'état initial}.
+\end{itemize}
+\vspace{-0.5em}
+\[ \Rightarrow\ \tau^T \text{ est accessible depuis tout état de } \mathcal{X} \qedhere \]
+\end{proof}
+\end{frame}
+
+\begin{frame}{Irréductibilité (2/2) : la classe $\mathcal{R}$}
+\begin{itemize}
+\item On prend $T = T^*$ et on suppose $\tau_{\max} < m Q / (\rho\, L(T^*))$ \\
+      {\small ($L(T^*)$ : longueur de $T^*$, $Q$ : constante de dépôt)}
+\item Après $r$ itérations où les $m$ fourmis construisent $T^*$ : arêtes de $T^*$ à $\tau_{\max}$, les autres à $\tau_{\min}$
+\end{itemize}
+
+\medskip
+Soit $\mathcal{R}$ l'ensemble des états atteignables depuis $\tau^T$ : il est fermé et tous ses états communiquent.
+
+\begin{block}{}
+La chaîne restreinte à $\mathcal{R}$ est \textbf{irréductible}.
+\end{block}
+\end{frame}
+
+\begin{frame}{Apériodicité}
+\begin{proof}[Preuve de l'apériodicité]
+Soit $I_0 = \tau^T$ ($\tau_{\max}$ sur les arêtes de $T$, $\tau_{\min}$ ailleurs). Si les $m$ fourmis construisent toutes $T$ (probabilité $\ge \epsilon^m$), $\tau^T$ reste inchangé :
+\[ P_{I_0 I_0} \ge \epsilon^m > 0 \quad\Rightarrow\quad \text{période de } I_0 = 1 \]
+L'apériodicité est une propriété de classe : la chaîne restreinte à $\mathcal{R}$ est \textbf{apériodique}.
+\end{proof}
+\end{frame}
+
+\begin{frame}{Mise à jour élitiste}
+Qui dépose les phéromones ? Deux cas.
+
+\medskip
+\textbf{Meilleure solution de l'itération}
+\begin{itemize}
+\item L'état $\tau(t)$ suffit ; les preuves précédentes restent valables ($\tau_{\min} > 0$)
+\item Chaîne ergodique : $\pi$ charge \emph{tous} les états, pas de concentration sur l'optimum
+\end{itemize}
+
+\medskip
+\textbf{Meilleure solution globale}
+\begin{itemize}
+\item Le dépôt dépend de la meilleure solution trouvée $T_t^{\text{best}}$
+\item Pour garder la propriété de Markov :
+      $X_t = \big(\tau(t),\, T_t^{\text{best}}\big)$
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Chaîne avec mémoire : classe absorbante}
+\textbf{Propriété.} Soit
+$\mathcal{A}^{*} = \{(\tau, T) \mid T \text{ optimal}\}$.
+Comme $T_t^{\text{best}}$ ne peut que s'améliorer :
+\begin{itemize}
+\item $\mathcal{A}^{*}$ est \textbf{absorbant} : une fois atteint, jamais quitté ;
+\item tout état hors de $\mathcal{A}^{*}$ est \textbf{transitoire} :
+à chaque itération, probabilité $\ge 1-(1-\varepsilon)^{m}$ d'entrer
+dans $\mathcal{A}^{*}$ ;
+\item donc la loi stationnaire est portée par $\mathcal{A}^{*}$ :
+$\pi(\mathcal{A}^{*}) = 1$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion}
+\begin{itemize}
+\item Non-disparition des chemins : il existe $\epsilon > 0$ tel que, à chaque itération et quel que soit $\tau(t)$, une fourmi construit $T^*$ avec probabilité $\ge \epsilon$
+\item $T_t^{\text{best}}$ : meilleure solution trouvée jusqu'à l'itération $t$
+\item Ne jamais avoir construit $T^*$ en $t$ itérations : probabilité $\le (1-\epsilon)^t$
+\end{itemize}
+\[ P\big(T_t^{\text{best}} = T^*\big) \;\ge\; 1 - (1-\epsilon)^t \;\xrightarrow[t \to \infty]{}\; 1 \]
+\end{frame}
+
+\begin{frame}{Résultat}
+\begin{block}{Résultat}
+L'algorithme ACO (borné par $\tau_{\min} > 0$) trouve la solution optimale avec une probabilité qui tend vers 1 quand le nombre d'itérations tend vers l'infini.
+\end{block}
+\end{frame}
